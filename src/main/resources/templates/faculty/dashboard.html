@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Faculty Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid py-4 px-4">
+    <h1 class="h4 fw-bold mb-1" th:text="'Welcome, ' + ${faculty.user.fullName}">Faculty Dashboard</h1>
+    <p class="text-muted small mb-4" th:text="${faculty.employeeCode + ' · ' + faculty.designation}"></p>
+
+    <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Schedule Internal Examination (Min 50 Marks)</h2>
+                <form th:action="@{/faculty/exams}" th:object="${examDto}" method="post" class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label small">Title</label>
+                        <input type="text" th:field="*{title}" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Exam Type</label>
+                        <select th:field="*{examType}" class="form-select form-select-sm" required>
+                            <option th:each="t : ${examTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Subject</label>
+                        <select th:field="*{subjectId}" class="form-select form-select-sm" required>
+                            <option th:each="a : ${assignments}" th:value="${a.subject.id}" th:text="${a.subject.code + ' - ' + a.subject.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Academic Year</label>
+                        <select th:field="*{academicYearId}" class="form-select form-select-sm" required>
+                            <option th:each="ay : ${academicYears}" th:value="${ay.id}" th:text="${ay.yearLabel}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Duration (Minutes)</label>
+                        <input type="number" th:field="*{durationMinutes}" min="10" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Start Time</label>
+                        <input type="datetime-local" th:field="*{startTime}" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Closing Time</label>
+                        <input type="datetime-local" th:field="*{closingTime}" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Maximum Marks (Min 50)</label>
+                        <input type="number" th:field="*{maximumMarks}" min="50" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Passing Marks</label>
+                        <input type="number" th:field="*{passingMarks}" min="1" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-navy btn-sm w-100">Create Examination</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Your Examinations</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr class="small text-muted"><th>Title</th><th>Subject</th><th>Marks</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="ex : ${examinations}">
+                            <td class="small fw-semibold" th:text="${ex.title}"></td>
+                            <td class="small" th:text="${ex.subject.code}"></td>
+                            <td class="tabular-nums small" th:text="${ex.totalQuestionMarks + ' / ' + ex.maximumMarks}"></td>
+                            <td class="small" th:text="${ex.published ? 'Published' : 'Draft'}"></td>
+                            <td class="d-flex gap-1">
+                                <a th:href="@{'/faculty/exams/' + ${ex.id} + '/questions'}" class="btn btn-outline-primary btn-sm">Questions</a>
+                                <a th:href="@{'/faculty/exams/' + ${ex.id} + '/submissions'}" class="btn btn-outline-secondary btn-sm">Submissions</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notice')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-5">
+    <div class="card-academic p-4 bg-white">
+        <h2 class="h5 fw-bold text-danger">Action Could Not Be Completed</h2>
+        <p class="mb-3" th:text="${errorMessage}">An unexpected validation error occurred.</p>
+        <a th:href="@{/}" class="btn btn-navy btn-sm">Return to Dashboard</a>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

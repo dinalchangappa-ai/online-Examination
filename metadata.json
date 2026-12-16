@@ -1,0 +1,6 @@
+{
+  "name": "ONLINE EXAMINATION SYSTEM",
+  "description": "Smart Assessments. Better Learning. Digital Examinations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

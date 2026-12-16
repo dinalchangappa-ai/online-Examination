@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submissions & Results')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 fw-bold mb-0" th:text="${exam.title + ' — Submissions'}">Submissions</h1>
+        <form th:action="@{'/faculty/exams/' + ${exam.id} + '/publish-results'}" method="post" class="m-0">
+            <button type="submit" class="btn btn-navy btn-sm">Publish Results to Students</button>
+        </form>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+    <div class="card-academic p-4">
+        <table class="table table-sm align-middle mb-0">
+            <thead><tr class="small text-muted"><th>Reg No</th><th>Student</th><th>Status</th><th>Submitted At</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="att : ${attempts}">
+                <td class="tabular-nums small" th:text="${att.student.registrationNumber}"></td>
+                <td class="small" th:text="${att.student.user.fullName}"></td>
+                <td class="small" th:text="${att.status}"></td>
+                <td class="tabular-nums small" th:text="${att.submittedAt}"></td>
+                <td><a th:href="@{'/faculty/attempts/' + ${att.id} + '/evaluate'}" class="btn btn-outline-primary btn-sm">Evaluate</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

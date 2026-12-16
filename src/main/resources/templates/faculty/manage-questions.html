@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Question Paper')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 fw-bold mb-0" th:text="${exam.title}">Exam Questions</h1>
+            <div class="small text-muted">
+                Total Paper Marks: <span class="tabular-nums fw-bold" th:text="${exam.totalQuestionMarks + ' / ' + exam.maximumMarks}"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/faculty/dashboard}" class="btn btn-outline-secondary btn-sm">Back</a>
+            <form th:action="@{'/faculty/exams/' + ${exam.id} + '/publish'}" method="post" class="m-0">
+                <button type="submit" class="btn btn-navy btn-sm">Publish Examination</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Add Question</h2>
+                <form th:action="@{'/faculty/exams/' + ${exam.id} + '/questions'}" th:object="${questionDto}" method="post" class="row g-2">
+                    <input type="hidden" th:field="*{subjectId}" />
+                    <div class="col-md-6">
+                        <label class="form-label small">Type</label>
+                        <select th:field="*{questionType}" class="form-select form-select-sm" required>
+                            <option th:each="qt : ${questionTypes}" th:value="${qt}" th:text="${qt.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Marks</label>
+                        <input type="number" th:field="*{marks}" min="1" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Difficulty</label>
+                        <select th:field="*{difficultyLevel}" class="form-select form-select-sm">
+                            <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Topic</label>
+                        <input type="text" th:field="*{topic}" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Question Text</label>
+                        <textarea th:field="*{questionText}" rows="3" class="form-control form-control-sm" required></textarea>
+                    </div>
+                    <div class="col-md-6"><input type="text" th:field="*{optionA}" class="form-control form-control-sm" placeholder="Option A (MCQ)" /></div>
+                    <div class="col-md-6"><input type="text" th:field="*{optionB}" class="form-control form-control-sm" placeholder="Option B (MCQ)" /></div>
+                    <div class="col-md-6"><input type="text" th:field="*{optionC}" class="form-control form-control-sm" placeholder="Option C (MCQ)" /></div>
+                    <div class="col-md-6"><input type="text" th:field="*{optionD}" class="form-control form-control-sm" placeholder="Option D (MCQ)" /></div>
+                    <div class="col-12">
+                        <label class="form-label small">Correct Answer (A/B/C/D or TRUE/FALSE)</label>
+                        <input type="text" th:field="*{correctOption}" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-12"><button class="btn btn-navy btn-sm w-100 mt-2">Add Question</button></div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Paper Questions (<span th:text="${#lists.size(exam.questions)}"></span>)</h2>
+                <div class="list-group list-group-flush">
+                    <div th:each="q, stat : ${exam.questions}" class="list-group-item px-0">
+                        <div class="d-flex justify-content-between small fw-semibold">
+                            <span th:text="${'Q' + (stat.index + 1) + '. ' + q.questionType.displayName + ' · ' + q.topic}"></span>
+                            <span class="tabular-nums" th:text="${q.marks + ' marks'}"></span>
+                        </div>
+                        <p class="mb-1 small" th:text="${q.questionText}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

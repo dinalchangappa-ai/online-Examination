@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Official Marksheet')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-5">
+    <div class="card-academic p-5 bg-white">
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+            <div>
+                <h1 class="h4 fw-bold mb-1">ONLINE EXAMINATION SYSTEM — MARKSHEET</h1>
+                <div class="small text-muted">Smart Assessments. Better Learning. Digital Examinations.</div>
+            </div>
+            <button onclick="window.print()" class="btn btn-navy btn-sm no-print">Print Marksheet</button>
+        </div>
+
+        <div class="row g-3 mb-4 small">
+            <div class="col-md-6"><strong>Student Name:</strong> <span th:text="${student.user.fullName}"></span></div>
+            <div class="col-md-6"><strong>Registration No:</strong> <span class="tabular-nums" th:text="${student.registrationNumber}"></span></div>
+            <div class="col-md-6"><strong>Course & Branch:</strong> <span th:text="${student.course.name + ' · ' + student.branch.name}"></span></div>
+            <div class="col-md-6"><strong>Semester:</strong> <span th:text="${student.semester.label}"></span></div>
+        </div>
+
+        <table class="table table-bordered align-middle mb-4">
+            <thead class="table-light">
+            <tr><th>Examination</th><th>Subject</th><th>Objective</th><th>Descriptive</th><th>Total</th><th>Percentage</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td th:text="${result.examination.title}"></td>
+                <td th:text="${result.examination.subject.name}"></td>
+                <td class="tabular-nums" th:text="${result.objectiveMarks}"></td>
+                <td class="tabular-nums" th:text="${result.descriptiveMarks}"></td>
+                <td class="tabular-nums fw-bold" th:text="${result.totalMarksObtained + ' / ' + result.maximumMarks}"></td>
+                <td class="tabular-nums" th:text="${result.percentage + '%'}"></td>
+                <td class="fw-bold" th:text="${result.passed ? 'PASS' : 'FAIL'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

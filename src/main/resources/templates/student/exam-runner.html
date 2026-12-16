@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Online Examination')}"></head>
+<body>
+<div class="navbar navbar-dark navbar-academic px-4 py-2 d-flex justify-content-between align-items-center">
+    <div>
+        <div class="fw-bold text-white" th:text="${exam.title + ' — ' + exam.subject.name}">Examination</div>
+        <div class="small text-white-50 tabular-nums" th:text="${student.user.fullName + ' · ' + student.registrationNumber + ' · Max Marks: ' + exam.maximumMarks}"></div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div id="countdownTimer" class="timer-box fw-bold">00:00</div>
+        <form id="submitExamForm" th:action="@{'/student/attempts/' + ${attempt.id} + '/submit'}" method="post" class="m-0">
+            <input type="hidden" id="autoTimeoutField" name="autoTimeout" value="false" />
+            <button type="button" id="submitBtn" class="btn btn-light btn-sm fw-semibold">Submit Examination</button>
+        </form>
+    </div>
+</div>
+
+<div class="container-fluid py-4 px-4">
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <div id="questionsContainer">
+                <div th:each="q, stat : ${questions}" class="card-academic p-4 question-slide" th:data-index="${stat.index}" th:style="${stat.index == 0 ? '' : 'display:none;'}">
+                    <div class="d-flex justify-content-between small text-muted mb-2">
+                        <span th:text="${'Question ' + (stat.index + 1) + ' of ' + #lists.size(questions) + ' · ' + q.questionType.displayName}"></span>
+                        <span class="tabular-nums fw-bold" th:text="${q.marks + ' marks'}"></span>
+                    </div>
+                    <h2 class="h5 fw-semibold mb-4" th:text="${q.questionText}"></h2>
+
+                    <div th:if="${q.questionType.objective}" class="d-flex flex-column gap-2">
+                        <label th:each="opt : ${q.options}" class="p-3 border rounded d-flex align-items-center gap-2 cursor-pointer">
+                            <input type="radio" th:name="${'q_' + q.id}" th:value="${opt.id}"
+                                   th:checked="${answerMap[q.id] != null && answerMap[q.id].selectedOption != null && answerMap[q.id].selectedOption.id == opt.id}" />
+                            <span th:text="${opt.optionText}"></span>
+                        </label>
+                    </div>
+
+                    <div th:if="${!q.questionType.objective}">
+                        <textarea class="form-control" rows="6" th:id="${'text_' + q.id}" placeholder="Write your answer clearly..."
+                                  th:text="${answerMap[q.id] != null ? answerMap[q.id].answerText : ''}"></textarea>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 pt-3 border-top">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm prev-btn">Previous</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm next-btn">Next</button>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-warning btn-sm review-btn" th:data-qid="${q.id}">Mark for Review</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm clear-btn" th:data-qid="${q.id}">Clear Answer</button>
+                            <button type="button" class="btn btn-navy btn-sm save-btn" th:data-qid="${q.id}">Save Answer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card-academic p-3">
+                <h3 class="h6 fw-bold mb-3">Question Navigator</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    <button th:each="q, stat : ${questions}" type="button" class="q-nav-btn tabular-nums"
+                            th:data-index="${stat.index}" th:text="${stat.index + 1}"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    let remainingSeconds = /*[[${remainingSeconds}]]*/ 3600;
+    const attemptId = /*[[${attempt.id}]]*/ 0;
+    const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
+    let currentIndex = 0;
+    const slides = document.querySelectorAll('.question-slide');
+
+    function showSlide(idx) {
+        if (idx < 0 || idx >= slides.length) return;
+        slides.forEach((s, i) => s.style.display = i === idx ? 'block' : 'none');
+        currentIndex = idx;
+    }
+
+    document.querySelectorAll('.prev-btn').forEach(b => b.addEventListener('click', () => showSlide(currentIndex - 1)));
+    document.querySelectorAll('.next-btn').forEach(b => b.addEventListener('click', () => showSlide(currentIndex + 1)));
+    document.querySelectorAll('.q-nav-btn').forEach(b => b.addEventListener('click', () => showSlide(Number(b.dataset.index))));
+
+    async function persistAnswer(qId, markReview, clearAns) {
+        const selected = document.querySelector(`input[name="q_${qId}"]:checked`)?.value || '';
+        const textVal = document.getElementById(`text_${qId}`)?.value || '';
+        if (clearAns) {
+            document.querySelectorAll(`input[name="q_${qId}"]`).forEach(r => r.checked = false);
+            const ta = document.getElementById(`text_${qId}`);
+            if (ta) ta.value = '';
+        }
+        const params = new URLSearchParams({
+            questionId: qId,
+            selectedOptionId: clearAns ? '' : selected,
+            answerText: clearAns ? '' : textVal,
+            markForReview: String(markReview),
+            clearAnswer: String(clearAns)
+        });
+        await fetch(`/student/attempts/${attemptId}/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrfToken || '' },
+            body: params
+        });
+    }
+
+    document.querySelectorAll('.save-btn').forEach(b => b.addEventListener('click', () => persistAnswer(b.dataset.qid, false, false)));
+    document.querySelectorAll('.review-btn').forEach(b => b.addEventListener('click', () => persistAnswer(b.dataset.qid, true, false)));
+    document.querySelectorAll('.clear-btn').forEach(b => b.addEventListener('click', () => persistAnswer(b.dataset.qid, false, true)));
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+        if (confirm('Submit your examination now? You cannot re-enter after submission.')) {
+            document.getElementById('submitExamForm').submit();
+        }
+    });
+
+    const timerEl = document.getElementById('countdownTimer');
+    setInterval(() => {
+        if (remainingSeconds <= 0) {
+            document.getElementById('autoTimeoutField').value = 'true';
+            document.getElementById('submitExamForm').submit();
+            return;
+        }
+        remainingSeconds--;
+        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const s = String(remainingSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+    }, 1000);
+</script>
+</body>
+</html>

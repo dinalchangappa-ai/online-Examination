@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Evaluate Attempt')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-3" th:text="${'Evaluate: ' + attempt.student.user.fullName + ' (' + attempt.student.registrationNumber + ')'}"></h1>
+    <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+    <div th:each="ans : ${answers}" class="card-academic p-3 mb-3">
+        <div class="d-flex justify-content-between small fw-bold mb-1">
+            <span th:text="${ans.question.questionType.displayName + ' · ' + ans.question.topic}"></span>
+            <span class="tabular-nums" th:text="${'Max: ' + ans.question.marks + ' marks'}"></span>
+        </div>
+        <p class="mb-2" th:text="${ans.question.questionText}"></p>
+        <p class="small text-muted mb-2" th:if="${ans.selectedOption != null}" th:text="${'Selected: ' + ans.selectedOption.optionText}"></p>
+        <p class="small bg-light p-2 rounded mb-2" th:if="${ans.answerText != null}" th:text="${ans.answerText}"></p>
+
+        <div th:if="${ans.question.questionType.objective}" class="small fw-semibold">
+            Auto-Evaluated Marks: <span class="tabular-nums" th:text="${ans.marksAwarded}"></span>
+        </div>
+        <form th:if="${!ans.question.questionType.objective}" th:action="@{'/faculty/answers/' + ${ans.id} + '/grade'}" method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="attemptId" th:value="${attempt.id}" />
+            <div class="col-md-3">
+                <label class="form-label small">Marks Awarded</label>
+                <input type="number" step="0.5" min="0" th:max="${ans.question.marks}" name="marksAwarded" th:value="${ans.marksAwarded}" class="form-control form-control-sm" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small">Remarks</label>
+                <input type="text" name="remarks" th:value="${ans.facultyRemarks}" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-navy btn-sm w-100">Save Grade</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

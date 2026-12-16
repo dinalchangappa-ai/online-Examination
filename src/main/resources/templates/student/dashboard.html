@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="h4 fw-bold mb-1" th:text="${student.user.fullName}">Student</h1>
+        <div class="small text-muted tabular-nums" th:text="${student.registrationNumber + ' · ' + student.course.name + ' · ' + student.branch.name + ' · ' + student.semester.label}"></div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-academic p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3">Available & Upcoming Examinations</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr class="small text-muted"><th>Exam</th><th>Subject</th><th>Max Marks</th><th>Duration</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="ex : ${examinations}">
+                            <td class="small fw-semibold" th:text="${ex.title}"></td>
+                            <td class="small" th:text="${ex.subject.code}"></td>
+                            <td class="tabular-nums small" th:text="${ex.maximumMarks}"></td>
+                            <td class="tabular-nums small" th:text="${ex.durationMinutes + ' min'}"></td>
+                            <td>
+                                <form th:action="@{'/student/exams/' + ${ex.id} + '/start'}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-navy btn-sm">Start Exam</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Published Results</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr class="small text-muted"><th>Exam</th><th>Marks</th><th>Percentage</th><th>Status</th><th>Marksheet</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${results}">
+                            <td class="small fw-semibold" th:text="${r.examination.title}"></td>
+                            <td class="tabular-nums small" th:text="${r.totalMarksObtained + ' / ' + r.maximumMarks}"></td>
+                            <td class="tabular-nums small" th:text="${r.percentage + '%'}"></td>
+                            <td class="small fw-bold" th:text="${r.passed ? 'PASS' : 'FAIL'}"></td>
+                            <td><a th:href="@{'/student/results/' + ${r.id} + '/marksheet'}" class="btn btn-outline-primary btn-sm">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card-academic p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3">Enrolled Subjects</h2>
+                <ul class="list-group list-group-flush">
+                    <li th:each="en : ${enrollments}" class="list-group-item px-0 small d-flex justify-content-between">
+                        <span th:text="${en.subject.name}"></span>
+                        <span class="tabular-nums text-muted" th:text="${en.subject.code}"></span>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-academic p-4">
+                <h2 class="h6 fw-bold mb-3">Announcements</h2>
+                <div th:each="ann : ${announcements}" class="mb-3 pb-2 border-bottom">
+                    <div class="small fw-bold" th:text="${ann.title}"></div>
+                    <div class="small text-muted" th:text="${ann.message}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
